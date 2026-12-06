@@ -33,8 +33,8 @@ export function drawHotspotHints(ctx, hover, t) {
     if (!h.glint) continue;
     const pulse = 0.35 + 0.25 * Math.sin(t * 1.8 + h.x * 0.01);
     ctx.save();
-    ctx.strokeStyle = `rgba(246,214,150,${pulse * 0.55})`;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = `rgba(246,214,150,${pulse * 0.9})`;
+    ctx.lineWidth = 2.5;
     if (h.shape === 'circle') {
       ctx.beginPath();
       ctx.arc(h.x, h.y, h.r * 0.82, 0, Math.PI * 2);
@@ -45,16 +45,16 @@ export function drawHotspotHints(ctx, hover, t) {
     // A soft glint above the usable thing, so the eye finds it without a tutorial.
     const gx = h.shape === 'circle' ? h.x : h.x + h.w / 2;
     const gy = (h.shape === 'circle' ? h.y - h.r - 16 : h.y - 18) + Math.sin(t * 1.6 + h.x) * 3;
-    const halo = ctx.createRadialGradient(gx, gy, 0, gx, gy, 13);
+    const halo = ctx.createRadialGradient(gx, gy, 0, gx, gy, 19);
     halo.addColorStop(0, `rgba(255,238,190,${0.55 + pulse * 0.35})`);
     halo.addColorStop(1, 'rgba(255,238,190,0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(gx, gy, 13, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 19, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = `rgba(255,244,210,${0.7 + pulse * 0.3})`;
     ctx.beginPath();
-    ctx.arc(gx, gy, 3.5, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 5, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -78,18 +78,18 @@ export function drawHotspotHints(ctx, hover, t) {
 export function drawHoverLabel(ctx, hover, mx, my) {
   if (!hover) return;
   ctx.save();
-  ctx.font = 'italic 15px Georgia, serif';
-  const w = ctx.measureText(hover.label).width + 22;
+  ctx.font = 'italic 18px Georgia, serif';
+  const w = ctx.measureText(hover.label).width + 26;
   // Below and to the right of the pointer, so it names the thing without hiding it.
   const x = Math.min(mx + 24, 1280 - w - 8);
-  const y = Math.min(my + 20, 720 - 34);
-  ctx.fillStyle = 'rgba(12,16,20,0.88)';
-  ctx.fillRect(x, y, w, 26);
-  ctx.strokeStyle = 'rgba(246,214,150,0.55)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 0.5, y + 0.5, w - 1, 25);
+  const y = Math.min(my + 20, 720 - 40);
+  ctx.fillStyle = 'rgba(12,16,20,0.92)';
+  ctx.fillRect(x, y, w, 32);
+  ctx.strokeStyle = 'rgba(246,214,150,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(x + 0.75, y + 0.75, w - 1.5, 30.5);
   ctx.fillStyle = PAL.ink;
-  ctx.fillText(hover.label, x + 11, y + 18);
+  ctx.fillText(hover.label, x + 13, y + 23);
   ctx.restore();
 }
 

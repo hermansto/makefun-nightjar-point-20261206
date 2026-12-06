@@ -1,7 +1,7 @@
 // The inventory strip: what Wren is carrying, and which piece is in her hand.
 import { PAL } from './config.js';
 
-const STRIP = { x: 1010, y: 612, w: 240, h: 84 };
+const STRIP = { x: 1004, y: 600, w: 248, h: 96 };
 
 /** Which carried item sits under the pointer, if any. */
 export function inventoryHit(x, y) {
@@ -21,9 +21,9 @@ export function drawInventory(ctx, items, held) {
   ctx.strokeStyle = 'rgba(246,214,150,0.35)';
   ctx.lineWidth = 1.5;
   ctx.strokeRect(STRIP.x + 0.75, STRIP.y + 0.75, STRIP.w - 1.5, STRIP.h - 1.5);
-  ctx.fillStyle = 'rgba(232,221,200,0.45)';
-  ctx.font = '600 11px Georgia, serif';
-  ctx.fillText('CARRIED', STRIP.x + 14, STRIP.y + 20);
+  ctx.fillStyle = 'rgba(250,226,170,0.85)';
+  ctx.font = '700 12px Georgia, serif';
+  ctx.fillText('CARRIED', STRIP.x + 16, STRIP.y + 20);
 
   items.forEach((item, i) => {
     const x = STRIP.x + 18 + i * 100;
@@ -35,8 +35,8 @@ export function drawInventory(ctx, items, held) {
     ctx.lineWidth = on ? 2 : 1;
     ctx.strokeRect(x + 0.5, y + 0.5, 83, 43);
     drawIcon(ctx, item.icon, x + 42, y + 22);
-    ctx.fillStyle = on ? '#f4e6c2' : PAL.inkDim;
-    ctx.font = '11px Georgia, serif';
+    ctx.fillStyle = on ? '#fdf0d2' : 'rgba(232,221,200,0.9)';
+    ctx.font = '700 13px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillText(item.label, x + 42, STRIP.y + STRIP.h - 4);
     ctx.textAlign = 'left';
@@ -47,6 +47,7 @@ export function drawInventory(ctx, items, held) {
 function drawIcon(ctx, icon, x, y) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(1.3, 1.3);
   if (icon === 'oil') {
     // Tin of oil with a spout.
     ctx.fillStyle = '#6f7c84';
