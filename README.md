@@ -1,8 +1,8 @@
 # Nightjar Point
 
 [![make.fun bounty](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
-[![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/hermansto/nightjar-point/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard)
-![prize pool](https://make.fun/badge/best-point-and-click-game-20261206-2000/prize.svg)
+[![rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/hermansto/makefun-nightjar-point-20261206/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
+[![reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/hermansto/makefun-nightjar-point-20261206/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000?utm_source=github&utm_medium=readme&utm_campaign=best-point-and-click-game-20261206-2000)
 
 A point-and-click night at a coastal signal station, written for the
 [make.fun](https://make.fun/bounty/best-point-and-click-game-20261206-2000) bounty
