@@ -1,6 +1,6 @@
 [
-  { "name": "1-nightjar.jpg", "query": "?shot=end&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-puzzle.jpg", "query": "?shot=puzzle&seed=1" },
-  { "name": "4-title.jpg", "query": "?shot=title&seed=1" }
+  { "file": "1-lit.jpg", "shot": "lit", "seed": 1 },
+  { "file": "2-log.jpg", "shot": "log", "seed": 1 },
+  { "file": "3-pier.jpg", "shot": "pier", "seed": 1 },
+  { "file": "4-answered.jpg", "shot": "end", "seed": 1 }
 ]

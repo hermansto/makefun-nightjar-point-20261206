@@ -573,14 +573,136 @@ function paintLift(ctx) {
   ctx.restore();
 }
 
+/** The stair hatch in the floor: black until the lamp is lit, then a warm rectangle of steps. */
+function paintHatch(ctx, story, t) {
+  const S = LAY.steps;
+  // Recessed well, cut into the floorboards.
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(S.x + 14, S.y);
+  ctx.lineTo(S.x + S.w - 14, S.y);
+  ctx.lineTo(S.x + S.w, S.y + S.h);
+  ctx.lineTo(S.x, S.y + S.h);
+  ctx.closePath();
+  ctx.fillStyle = '#0b0805';
+  ctx.fill();
+
+  if (story.flags.lampLit) {
+    // Steps going down, lit from below: the only way onto the pier.
+    const g = ctx.createLinearGradient(0, S.y, 0, S.y + S.h);
+    g.addColorStop(0, 'rgba(246,200,106,0.45)');
+    g.addColorStop(1, 'rgba(246,200,106,0.10)');
+    ctx.fillStyle = g;
+    ctx.fillRect(S.x + 12, S.y + 6, S.w - 24, S.h - 12);
+    ctx.strokeStyle = 'rgba(20,14,8,0.7)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const y = S.y + 18 + i * 34;
+      const inset = 12 + i * 6;
+      ctx.beginPath();
+      ctx.moveTo(S.x + inset, y);
+      ctx.lineTo(S.x + S.w - inset, y);
+      ctx.stroke();
+    }
+    glow(ctx, S.x + S.w * 0.5, S.y + S.h * 0.55, 240, 'rgba(246,200,106,0.20)', 'rgba(246,200,106,0)');
+  } else {
+    // A dead hatch with the grille still across it.
+    ctx.strokeStyle = 'rgba(120,110,95,0.25)';
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 5; i++) {
+      const y = S.y + 20 + i * 34;
+      ctx.beginPath();
+      ctx.moveTo(S.x + 16, y);
+      ctx.lineTo(S.x + S.w - 16, y);
+      ctx.stroke();
+    }
+  }
+  // Brass frame and lift ring.
+  ctx.strokeStyle = 'rgba(160,120,60,0.55)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(S.x + 14, S.y);
+  ctx.lineTo(S.x + S.w - 14, S.y);
+  ctx.lineTo(S.x + S.w, S.y + S.h);
+  ctx.lineTo(S.x, S.y + S.h);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(199,154,78,0.8)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(S.x + S.w * 0.5, S.y + 14, 9, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+  void t;
+}
+
+/** Nix's pinned card: the order of the night, with one box he never filled in. */
+function paintNote(ctx, story) {
+  const N = LAY.note;
+  ctx.save();
+  // Shadow, card, and the pin.
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(N.x + 4, N.y + 6, N.w, N.h);
+  ctx.fillStyle = story.noteOpen ? '#e2d3ab' : '#cbbc95';
+  ctx.fillRect(N.x, N.y, N.w, N.h);
+  ctx.strokeStyle = 'rgba(70,52,30,0.75)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(N.x + 1, N.y + 1, N.w - 2, N.h - 2);
+  ctx.fillStyle = '#8c6b2f';
+  ctx.beginPath();
+  ctx.arc(N.x + N.w / 2, N.y + 8, 5, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#2a2118';
+  ctx.font = '700 13px Georgia, serif';
+  ctx.fillText("NIX HIS CARD", N.x + 14, N.y + 26);
+  ctx.strokeStyle = 'rgba(70,52,30,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(N.x + 14, N.y + 32);
+  ctx.lineTo(N.x + N.w - 14, N.y + 32);
+  ctx.stroke();
+
+  // Four boxes: three drawn by Nix, one left empty on purpose.
+  const labels = ['DRY', 'OIL', 'LIGHT', '?'];
+  labels.forEach((label, i) => {
+    const bx = N.x + 16 + (i % 2) * 80;
+    const by = N.y + 44 + Math.floor(i / 2) * 44;
+    const filled = i < 3;
+    ctx.strokeStyle = filled ? 'rgba(70,52,30,0.8)' : 'rgba(120,40,30,0.85)';
+    ctx.lineWidth = filled ? 1.5 : 2;
+    ctx.strokeRect(bx, by, 62, 34);
+    if (filled) {
+      // A tick, in the keeper's hand.
+      ctx.strokeStyle = 'rgba(60,90,50,0.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx + 8, by + 18);
+      ctx.lineTo(bx + 15, by + 26);
+      ctx.lineTo(bx + 30, by + 8);
+      ctx.stroke();
+    }
+    ctx.fillStyle = filled ? '#3a2e1e' : '#8e2f22';
+    ctx.font = '700 11px Georgia, serif';
+    ctx.fillText(label, bx + 6, by + 13);
+  });
+  // The red note under the empty box.
+  ctx.fillStyle = 'rgba(120,40,30,0.9)';
+  ctx.font = 'italic 11px Georgia, serif';
+  ctx.fillText('the relief fills it', N.x + 16, N.y + N.h - 8);
+  ctx.restore();
+}
+
 /** Paint the room for this game state at time t (seconds). */
 export function drawScene(ctx, story, t, seed) {
   const rng = makeRng(seed * 104729 + 7);
   paintWalls(ctx, t);
   paintFloor(ctx);
+  paintHatch(ctx, story, t);
   paintWindow(ctx, story, t, rng);
   paintStove(ctx, story, t);
   paintDesk(ctx);
+  paintNote(ctx, story);
   paintKeyPanel(ctx, story);
   paintClock(ctx);
   paintLamp(ctx, story, t);

@@ -39,6 +39,19 @@ export const LAY = {
   key: { x: 820, y: 210, w: 140, h: 140 },
   clock: { x: 890, y: 120, r: 40 },
   window: { x: 1000, y: 60, w: 215, h: 370 },
+  // The stair hatch down to the pier, and the card Nix pinned above the desk.
+  steps: { x: 792, y: 500, w: 200, h: 196 },
+  note: { x: 428, y: 140, w: 176, h: 134 },
+};
+
+// The pier outside: sea, deck, the tender that brings the watch number back.
+export const PIER = {
+  horizon: 300,
+  deck: 470,
+  tender: { x: 880, y: 366, w: 300, h: 108 },
+  board: { x: 946, y: 268, w: 172, h: 84 },
+  post1: { x: 700, y: 470 },
+  post2: { x: 828, y: 470 },
 };
 
 // The station's number, read from three places in the room.

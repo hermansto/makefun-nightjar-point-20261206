@@ -1,11 +1,20 @@
-// Boot, input and the frame loop.
+// Boot, input and the frame loop. One night, two places: the signal room and the pier.
 import { W, H, PAL } from './config.js';
 import { drawScene } from './scene.js';
+import { drawPier, drawWrenOnPier } from './scene-pier.js';
 import { drawWren, drawNix, FIGURES } from './character.js';
-import { HOTSPOTS, hitTest, drawHotspotHints, drawHoverLabel, drawPointer } from './hotspots.js';
+import {
+  ROOM_HOTSPOTS,
+  PIER_HOTSPOTS,
+  hitTest,
+  drawHotspotHints,
+  drawHoverLabel,
+  drawPointer,
+} from './hotspots.js';
 import { drawDialogue } from './dialogue.js';
+import { drawLogPage, LOG } from './log-page.js';
 import { drawInventory, inventoryHit } from './inventory.js';
-import { createStory, interact, typeDigit, send, keyPanelHit, toggleHold } from './story.js';
+import { createStory, interact, interactPier, typeDigit, send, keyPanelHit, toggleHold } from './story.js';
 import { playSound } from './audio.js';
 import { stageShot, FROZEN_TIME, SHOT_NAMES } from './shots.js';
 
@@ -26,6 +35,9 @@ let hover = null;
 let focus = 0;
 let lastLine = '';
 
+const spots = () =>
+  story.screen === 'pier' ? PIER_HOTSPOTS : story.screen === 'play' ? ROOM_HOTSPOTS : [];
+
 function toCanvas(e) {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -35,7 +47,7 @@ function toCanvas(e) {
 }
 
 function refreshHover() {
-  hover = hitTest(mouse.x, mouse.y);
+  hover = hitTest(mouse.x, mouse.y, spots());
   canvas.style.cursor = hover ? 'pointer' : 'default';
 }
 
@@ -55,16 +67,29 @@ function act(x, y) {
     playSound('click');
     return;
   }
-  const item = inventoryHit(x, y);
-  if (item) {
-    toggleHold(story, item);
+  // The log sheet is a full-page view: click one of her empty boxes, or anywhere to close.
+  if (story.screen === 'log') {
+    const inBox = x >= LOG.hers.x && x <= LOG.hers.x + 268 && y >= LOG.hers.y + 26 && y <= LOG.hers.y + 110;
+    interact(story, inBox ? 'herbox' : 'logclose');
     playSound('click');
+    refreshHover();
     announce();
     return;
   }
-  const spot = hitTest(x, y);
+  // The room's two carried things only exist while standing in the room.
+  if (story.screen === 'play') {
+    const item = inventoryHit(x, y);
+    if (item) {
+      toggleHold(story, item);
+      playSound('click');
+      announce();
+      return;
+    }
+  }
+  const spot = hitTest(x, y, spots());
   if (!spot) return;
-  if (spot.id === 'key') {
+
+  if (spot.id === 'key' && story.screen === 'play') {
     const key = keyPanelHit(x, y);
     if (key && key.digit) {
       typeDigit(story, key.digit);
@@ -80,11 +105,15 @@ function act(x, y) {
       return;
     }
   }
+
   const before = story.flags.shipAnswered;
-  interact(story, spot.id);
+  if (story.screen === 'pier') interactPier(story, spot.id);
+  else interact(story, spot.id);
   if (story.flags.shipAnswered && !before) playSound('bell');
+  else if (story.flags.lampFlashing) playSound('hiss');
   else if (story.flags.lampLit) playSound('light');
   else playSound('click');
+  refreshHover();
   announce();
 }
 
@@ -103,33 +132,41 @@ canvas.addEventListener('click', (e) => {
   act(p.x, p.y);
 });
 
+function focusOn(h) {
+  mouse.x = h.shape === 'circle' ? h.x : h.x + h.w / 2;
+  mouse.y = h.shape === 'circle' ? h.y : h.y + h.h / 2;
+  refreshHover();
+}
+
 canvas.addEventListener('keydown', (e) => {
-  const focused = HOTSPOTS[focus];
+  const list = spots();
+  if (!list.length) {
+    if (e.key === 'Escape' && story.screen === 'log') interact(story, 'logclose');
+    return;
+  }
+  const focused = list[focus % list.length];
   if (e.key === 'Tab' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-    focus = (focus + 1) % HOTSPOTS.length;
-    const h = HOTSPOTS[focus];
-    mouse.x = h.shape === 'circle' ? h.x : h.x + h.w / 2;
-    mouse.y = h.shape === 'circle' ? h.y : h.y + h.h / 2;
-    refreshHover();
+    focus = (focus + 1) % list.length;
+    focusOn(list[focus]);
     e.preventDefault();
   } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-    focus = (focus + HOTSPOTS.length - 1) % HOTSPOTS.length;
-    const h = HOTSPOTS[focus];
-    mouse.x = h.shape === 'circle' ? h.x : h.x + h.w / 2;
-    mouse.y = h.shape === 'circle' ? h.y : h.y + h.h / 2;
-    refreshHover();
+    focus = (focus + list.length - 1) % list.length;
+    focusOn(list[focus]);
     e.preventDefault();
   } else if (e.key === 'Enter' || e.key === ' ') {
-    if (focused.id === 'key') send(story);
+    if (story.screen === 'pier') interactPier(story, focused.id);
+    else if (focused.id === 'key') send(story);
     else interact(story, focused.id);
     playSound('click');
     e.preventDefault();
   } else if (e.key >= '1' && e.key <= '4') {
-    if (focused.id === 'key') typeDigit(story, Number(e.key));
-    else if (e.key === '1') toggleHold(story, 'oil');
-    else if (e.key === '2') toggleHold(story, 'wick');
+    if (story.screen === 'play' && focused.id === 'key') typeDigit(story, Number(e.key));
+    else if (story.screen === 'play' && e.key === '1') toggleHold(story, 'oil');
+    else if (story.screen === 'play' && e.key === '2') toggleHold(story, 'wick');
     playSound('click');
     e.preventDefault();
+    announce();
+    return;
   } else if (e.key === 'Backspace') {
     story.keyed = story.keyed.slice(0, -1);
     e.preventDefault();
@@ -166,8 +203,8 @@ function drawTitle() {
   ctx.stroke();
   ctx.fillStyle = PAL.ink;
   ctx.font = '19px Georgia, serif';
-  ctx.fillText('The lamp is cold. Nix still knows the old way.', W / 2, 382);
-  ctx.fillText('Dry the wick, oil the reservoir, light her, send the Point its number.', W / 2, 412);
+  ctx.fillText('Act one: dry the wick, oil the reservoir, light her.', W / 2, 382);
+  ctx.fillText('Act two: down to the pier and read the number the relief flashes back.', W / 2, 412);
   ctx.fillStyle = 'rgba(246,214,150,0.9)';
   ctx.font = '600 22px Georgia, serif';
   ctx.fillText('click to begin', W / 2, 476);
@@ -184,12 +221,19 @@ function frame(now) {
   if (!staged) refreshHover();
 
   ctx.clearRect(0, 0, W, H);
-  drawScene(ctx, story, t, seed);
-  drawNix(ctx, t, FIGURES.nix.x, FIGURES.nix.y);
-  drawWren(ctx, t, FIGURES.wren.x, FIGURES.wren.y);
-  drawHotspotHints(ctx, hover, t);
-  drawDialogue(ctx, story.line.speaker, story.line.text);
-  drawInventory(ctx, story.items, story.held);
+  if (story.screen === 'log') {
+    drawLogPage(ctx, story, t, seed);
+  } else if (story.screen === 'pier') {
+    drawPier(ctx, story, t, seed);
+    drawWrenOnPier(ctx, t, 430, 660);
+  } else {
+    drawScene(ctx, story, t, seed);
+    drawNix(ctx, t, FIGURES.nix.x, FIGURES.nix.y);
+    drawWren(ctx, t, FIGURES.wren.x, FIGURES.wren.y);
+  }
+  drawHotspotHints(ctx, hover, t, spots());
+  drawDialogue(ctx, story.line.speaker, story.line.text, story.act);
+  if (story.screen === 'play') drawInventory(ctx, story.items, story.held);
   if (story.screen === 'title') drawTitle();
   if (hover) {
     drawHoverLabel(ctx, hover, mouse.x, mouse.y);

@@ -1,7 +1,8 @@
-// What can be clicked, where it is, and how the room says "this one answers back".
-import { LAY, PAL } from './config.js';
+// What can be clicked, where it is, and how a scene says "this one answers back".
+// Each act keeps its own list, so the pier can be clicked without shadowing the room.
+import { LAY, PIER, PAL } from './config.js';
 
-export const HOTSPOTS = [
+export const ROOM_HOTSPOTS = [
   { id: 'lamp', label: 'Signal lamp', shape: 'circle', x: LAY.lamp.x, y: LAY.lamp.y, r: 118, glint: true },
   { id: 'plate', label: 'Brass plate', shape: 'rect', x: LAY.plate.x, y: LAY.plate.y, w: LAY.plate.w, h: LAY.plate.h },
   { id: 'stove', label: 'Stove', shape: 'rect', x: LAY.stove.x, y: LAY.stove.y, w: LAY.stove.w, h: LAY.stove.h, glint: true },
@@ -9,13 +10,22 @@ export const HOTSPOTS = [
   { id: 'chart', label: 'Chart', shape: 'rect', x: LAY.chart.x - 4, y: LAY.chart.y - 4, w: LAY.chart.w + 8, h: LAY.chart.h + 8 },
   { id: 'clock', label: 'Tide clock', shape: 'circle', x: LAY.clock.x, y: LAY.clock.y, r: LAY.clock.r + 10, glint: true },
   { id: 'key', label: 'Signal key', shape: 'rect', x: LAY.key.x, y: LAY.key.y, w: LAY.key.w, h: LAY.key.h, glint: true },
+  { id: 'steps', label: 'Steps to the pier', shape: 'rect', x: LAY.steps.x, y: LAY.steps.y, w: LAY.steps.w, h: LAY.steps.h, glint: true },
+  { id: 'note', label: 'Nix his card', shape: 'rect', x: LAY.note.x, y: LAY.note.y, w: LAY.note.w, h: LAY.note.h },
   { id: 'window', label: 'Window', shape: 'rect', x: LAY.window.x, y: LAY.window.y, w: LAY.window.w, h: LAY.window.h },
   { id: 'nix', label: 'Nix', shape: 'circle', x: LAY.nix.x, y: LAY.nix.y - 70, r: 62 },
 ];
 
+export const PIER_HOTSPOTS = [
+  { id: 'line', label: 'Mooring line', shape: 'circle', x: PIER.post1.x, y: PIER.post1.y - 96, r: 68, glint: true },
+  { id: 'board', label: 'Relief board', shape: 'rect', x: PIER.board.x, y: PIER.board.y, w: PIER.board.w, h: PIER.board.h, glint: true },
+  { id: 'tender', label: 'Relief tender', shape: 'rect', x: PIER.tender.x - 20, y: PIER.tender.y - 226, w: PIER.tender.w + 50, h: PIER.tender.h + 250 },
+  { id: 'steps', label: 'Steps up to the room', shape: 'rect', x: 0, y: 0, w: 150, h: 210 },
+];
+
 /** Which hotspot is under the pointer, if any. */
-export function hitTest(x, y) {
-  for (const h of HOTSPOTS) {
+export function hitTest(x, y, list = ROOM_HOTSPOTS) {
+  for (const h of list) {
     if (h.shape === 'circle') {
       const dx = x - h.x;
       const dy = y - h.y;
@@ -28,8 +38,8 @@ export function hitTest(x, y) {
 }
 
 /** A soft rim around the thing under the pointer, so the click target is obvious. */
-export function drawHotspotHints(ctx, hover, t) {
-  for (const h of HOTSPOTS) {
+export function drawHotspotHints(ctx, hover, t, list = ROOM_HOTSPOTS) {
+  for (const h of list) {
     if (!h.glint) continue;
     const pulse = 0.35 + 0.25 * Math.sin(t * 1.8 + h.x * 0.01);
     ctx.save();
