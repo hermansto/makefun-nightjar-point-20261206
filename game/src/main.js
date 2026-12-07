@@ -225,7 +225,9 @@ function frame(now) {
     drawLogPage(ctx, story, t, seed);
   } else if (story.screen === 'pier') {
     drawPier(ctx, story, t, seed);
-    drawWrenOnPier(ctx, t, 430, 660);
+    // Relieved, Wren has turned for the steps: the last frame is not the same pose as the fourth.
+    if (story.flags.shipAnswered) drawWrenOnPier(ctx, t, 214, 668);
+    else drawWrenOnPier(ctx, t, 430, 660);
   } else {
     drawScene(ctx, story, t, seed);
     drawNix(ctx, t, FIGURES.nix.x, FIGURES.nix.y);

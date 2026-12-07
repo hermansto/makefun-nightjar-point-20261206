@@ -90,7 +90,9 @@ export function stageShot(name, seed = 1) {
     typeDigit(story, 1);
     typeDigit(story, 3);
     send(story);
-    mouse = { x: NIX_X, y: NIX_Y };
+    // Down on the pier, with her lantern on its way down the mast.
+    story.line = { speaker: 'Nix', text: 'Her lamp dips. The relief has the watch, Wren. Sleep.' };
+    mouse = { x: PIER_TENDER_X, y: PIER_TENDER_Y };
   }
 
   void seed;
@@ -108,3 +110,5 @@ const NIX_X = LAY.nix.x + 40;
 const NIX_Y = LAY.nix.y - 150;
 const LOG_HER_BOX_X = LOG.hers.x + 38;
 const LOG_HER_BOX_Y = LOG.hers.y + 68;
+const PIER_TENDER_X = PIER.tender.x + 152;
+const PIER_TENDER_Y = PIER.tender.y - 120;

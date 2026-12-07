@@ -226,7 +226,9 @@ export function interactPier(story, id) {
       break;
 
     case 'board':
-      if (f.lampFlashing) {
+      if (f.shipAnswered) {
+        say(story, 'Relief board', 'Dark again. The number was hers, and the watch is taken.');
+      } else if (f.lampFlashing) {
         f.sawRelief = true;
         say(story, 'Relief board', 'Her watch number, lit: four, one, three. Not the Point own number; hers.');
       } else {

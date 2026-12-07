@@ -246,12 +246,15 @@ function paintTender(ctx, story, t) {
   }
   ctx.textAlign = 'center';
   ctx.font = '700 46px ui-monospace, monospace';
-  const shown = story.flags.lampFlashing ? story.reliefCode : '···';
-  ctx.fillStyle = story.flags.lampFlashing ? '#a8f0ac' : 'rgba(120,140,120,0.45)';
+  // Once the watch is relieved her board is dismissed: the digits go warm and dim.
+  const answered = story.flags.shipAnswered;
+  const lit = answered || story.flags.lampFlashing;
+  const shown = lit ? story.reliefCode : '···';
+  ctx.fillStyle = answered ? 'rgba(214,150,86,0.55)' : lit ? '#a8f0ac' : 'rgba(120,140,120,0.45)';
   ctx.fillText(shown.split('').join(' '), B.x + B.w / 2, B.y + B.h - 26);
   ctx.font = 'italic 13px Georgia, serif';
-  ctx.fillStyle = 'rgba(232,221,200,0.55)';
-  ctx.fillText('relief watch', B.x + B.w / 2, B.y + B.h - 8);
+  ctx.fillStyle = answered ? 'rgba(232,221,200,0.4)' : 'rgba(232,221,200,0.55)';
+  ctx.fillText(answered ? 'watch taken' : 'relief watch', B.x + B.w / 2, B.y + B.h - 8);
   ctx.textAlign = 'left';
 
   ctx.restore();
